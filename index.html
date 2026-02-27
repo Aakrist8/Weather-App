@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Weather App</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+
+
+    <body>
+        
+
+        <div class="card">
+            <div class="search">
+                <input type="text" placeholder="Enter city name" id="city-input">
+                <button><img src="images/search.png"></button>
+            </div>
+
+            <div class="weather">
+                <img src="images/rain.png" class="weather-icon">
+                <h1 class="temp">22°c</h1>
+                <h2 class="city">Kathmandu</h2>
+            <div class="details">
+    <div class="col">
+        <img src="images/humidity.png">
+        <div>
+            <p class="humidity">78%</p>
+            <p>Humidity</p>
+        </div>
+    </div>
+    <div class="col">
+        <img src="images/wind.png">
+        <div>
+            <p class="wind">15 km/hr</p>
+            <p>Wind Speed</p>
+        </div>
+    </div>
+</div>
+        </div>
+
+
+
+        <script>
+            const apiKey ="5e9c7e2bf2b76653e2e3bdb505fb6753";
+            const apiUrl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+
+
+            const searchBox = document.querySelector(".search input");
+            const searchBtn = document.querySelector(".search button");
+
+
+            async function checkWeather(city) {
+              
+              try{
+                  const response = await fetch(apiUrl + city + `&appid=${apiKey}`);
+                    if (!response.ok) {
+                        throw new Error("City not found");
+                    }
+                  var data = await response.json();
+
+                console.log(data);
+                document.querySelector(".city").innerHTML = data.name;
+                document.querySelector(".temp").innerHTML = Math.round(data.main.temp) + "°c";
+                document.querySelector(".humidity").innerHTML = data.main.humidity + "%";
+                document.querySelector(".wind").innerHTML = data.wind.speed + " km/hr";
+                    
+                const weatherType = data.weather[0].main.toLowerCase();
+
+                setWeatherAnimation(weatherType);
+              } catch (error) {
+                alert(error.message);
+              }
+            }
+
+
+            function setWeatherAnimation(weatherType) {
+                const body = document.querySelector("body");
+
+
+                body.classList.remove("clear", "clouds", "rain", "snow", "thunderstorm");
+
+                if (weatherType === "clear"){
+                    body.classList.add("clear");
+                } else if (weatherType === "clouds"){
+                    body.classList.add("cloudy");
+                } else if (weatherType === "rain"){
+                    body.classList.add("rainy");
+                }
+            }
+
+
+
+
+            searchBtn.addEventListener("click", () => {
+                checkWeather(searchBox.value);
+            });
+            checkWeather("Kathmandu");
+        </script>
+    </body>
+</html>
